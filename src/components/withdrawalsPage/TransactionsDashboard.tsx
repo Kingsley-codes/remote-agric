@@ -3,11 +3,15 @@
 import { useState } from "react";
 import ManualWithdrawalDashboard from "./ManualWithdrawalDashboard";
 import AllTransactions from "./AllTransactions";
+import PaymentActions from "./PaymentActions";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function TransactionsDashboard() {
+  const { user } = useAuth({ allowedRoles: ["admin", "super-admin"] });
+  const [revision, setRevision] = useState(0);
   const [tab, setTab] = useState("all");
   return <main className="mx-auto w-full max-w-7xl min-w-0 p-4 sm:p-6 lg:p-8">
-    <header className="mb-8"><h1 className="pb-2 text-3xl font-semibold tracking-tight text-gray-800">Transactions</h1><p className="text-sm text-slate-500">Review payments, harvest returns, referral rewards and withdrawals.</p></header>
+    <header className="mb-8 flex flex-wrap items-start justify-between gap-5"><div><h1 className="pb-2 text-3xl font-semibold tracking-tight text-gray-800">Transactions</h1><p className="text-sm text-slate-500">Review payments, harvest returns, referral rewards and withdrawals.</p></div><PaymentActions isSuperAdmin={user?.role === "super-admin"} onComplete={() => { setTab("all"); setRevision(value => value + 1); }} /></header>
     <div className="mb-6 grid w-full grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 shadow-sm" role="group" aria-label="Transaction views">
       {[["all", "All transactions"], ["withdrawals", "Withdrawals"]].map(([value, label]) => (
         <button
@@ -21,6 +25,6 @@ export default function TransactionsDashboard() {
         </button>
       ))}
     </div>
-    {tab === "all" ? <AllTransactions /> : <ManualWithdrawalDashboard embedded />}
+    {tab === "all" ? <AllTransactions key={revision} isSuperAdmin={user?.role === "super-admin"} /> : <ManualWithdrawalDashboard embedded />}
   </main>;
 }

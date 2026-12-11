@@ -121,7 +121,7 @@ export default function TransactionDetailModal({
             )}
 
             <div className="pt-2 border-t border-dashed border-gray-100 text-gray-500 text-xs">
-              Created at: {new Date(data.createdAt).toLocaleString()}
+              Last updated: {new Date(data.updatedAt).toLocaleString()}
             </div>
           </div>
         )}

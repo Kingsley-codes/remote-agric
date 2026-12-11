@@ -14,7 +14,7 @@ type Person = {
 };
 
 type Reward = {
-  _id: string; amount: number; units: number; referralBonus: number; date: string; transactionID: string;
+  _id: string; amount: number; units: number; referralBonus: number; updatedAt: string; transactionID: string;
   referralRewardInvestment?: { title: string; orderID: string; totalPrice: number; track?: { name: string } };
 };
 export type ReferralItem = {
@@ -207,7 +207,7 @@ export default function ReferralDashboard({ admin = false }: { admin?: boolean }
             {admin && <td className="p-3">{referral.referrer?.firstName} {referral.referrer?.lastName}</td>}
             <td className="p-3">{referral.referredUser?.firstName} {referral.referredUser?.lastName}</td>
             <td className="p-3"><button className="text-left font-medium text-primary underline" onClick={() => setSelected(referral)}>{reward.referralRewardInvestment?.title ?? "Archived investment"}</button><p className="text-xs text-slate-500">{reward.referralRewardInvestment?.track?.name ?? "—"}</p></td>
-            <td className="p-3">{reward.units}</td><td className="whitespace-nowrap p-3">{money(reward.referralBonus)}</td><td className="whitespace-nowrap p-3 font-semibold">{money(reward.amount)}</td><td className="whitespace-nowrap p-3">{date(reward.date)}</td>
+            <td className="p-3">{reward.units}</td><td className="whitespace-nowrap p-3">{money(reward.referralBonus)}</td><td className="whitespace-nowrap p-3 font-semibold">{money(reward.amount)}</td><td className="whitespace-nowrap p-3">{date(reward.updatedAt)}</td>
           </tr>))}</tbody></table>
         {!data.referrals.some(r => r.rewards?.length) && <p className="p-6 text-center text-sm text-slate-500">No investment bonuses yet.</p>}
       </div>

@@ -86,7 +86,7 @@ export default function ReferralDetailsModal({ referral, admin, onClose }: {
                       <div className="min-w-0 flex-1">
                         <h4 className="break-words text-sm font-semibold text-slate-800">{reward.referralRewardInvestment?.title || "Archived investment"}</h4>
                         {reward.referralRewardInvestment?.track?.name && <p className="mt-1 break-words text-xs text-slate-500">{reward.referralRewardInvestment.track.name}</p>}
-                        <time dateTime={reward.date} className="mt-1 block text-xs text-slate-500">{date(reward.date)}</time>
+                        <time dateTime={reward.updatedAt} className="mt-1 block text-xs text-slate-500">{date(reward.updatedAt)}</time>
                       </div>
                     </div>
                     <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#f8fbf7] p-3 sm:grid-cols-3">
