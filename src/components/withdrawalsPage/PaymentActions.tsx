@@ -20,11 +20,11 @@ export default function PaymentActions({ isSuperAdmin, onComplete }: { isSuperAd
       {isSuperAdmin && <button type="button" onClick={() => { setSuccess(""); setMode("manual"); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Plus size={17} />Record manual payment</button>}
     </div>
     {success && <p role="status" className="basis-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
-    {mode && <PaymentForm mode={mode} onClose={() => setMode(null)} onComplete={text => { setSuccess(text); onComplete(); }} />}
+    {mode && <PaymentForm mode={mode} onStatusChange={onComplete} onClose={() => setMode(null)} onComplete={text => { setSuccess(text); onComplete(); }} />}
   </>;
 }
 
-function PaymentForm({ mode, onClose, onComplete }: { mode: "verify" | "manual"; onClose: () => void; onComplete: (message: string) => void }) {
+function PaymentForm({ mode, onClose, onComplete, onStatusChange }: { onStatusChange: () => void; mode: "verify" | "manual"; onClose: () => void; onComplete: (message: string) => void }) {
   const manual = mode === "manual";
   const [produces, setProduces] = useState<Produce[]>([]);
   const [loading, setLoading] = useState(manual);
@@ -85,7 +85,10 @@ function PaymentForm({ mode, onClose, onComplete }: { mode: "verify" | "manual";
       const response = await axios.post(`${endpoint}/${manual ? "manual-payment" : "verify-paystack"}`, { ...payload, ...(manual ? { idempotencyKey: request.current.key, otp } : {}) }, { withCredentials: true });
       setResult({ message: response.data.message, ...response.data.data });
       onComplete(response.data.message);
-    } catch (reason) { setError(message(reason)); }
+    } catch (reason) {
+      setError(message(reason));
+      if (axios.isAxiosError(reason) && reason.response?.data?.statusSynced) onStatusChange();
+    }
     finally { submitting.current = false; setSaving(false); }
   };
   return <DetailDialog title={manual ? "Record manual payment" : "Verify Paystack payment"} onClose={onClose} dismissible={!saving}>

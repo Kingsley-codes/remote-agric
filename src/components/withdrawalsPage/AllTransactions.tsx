@@ -28,7 +28,7 @@ const produceName = (item: Transaction) => {
   return produce?.produceName || produce?.title || "—";
 };
 function Status({ value }: { value: string }) {
-  const colors: Record<string, string> = { completed: "bg-emerald-50 text-emerald-700", pending: "bg-amber-50 text-amber-700", failed: "bg-red-50 text-red-700", cancelled: "bg-slate-100 text-slate-600", refunded: "bg-blue-50 text-blue-700" };
+  const colors: Record<string, string> = { completed: "bg-emerald-50 text-emerald-700", pending: "bg-amber-50 text-amber-700", failed: "bg-red-50 text-red-700", cancelled: "bg-slate-100 text-slate-600", refunded: "bg-blue-50 text-blue-700", reversed: "bg-blue-50 text-blue-700" };
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${colors[value] || colors.cancelled}`}>{label(value)}</span>;
 }
 
@@ -142,7 +142,7 @@ export default function AllTransactions({ isSuperAdmin = false }: { isSuperAdmin
     <div className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-3">
       <label className="text-xs font-semibold text-slate-600">Search<div className="relative"><Search size={16} className="pointer-events-none absolute left-3 top-5 text-slate-400" /><input className={`${inputClass} pl-9`} value={filters.q} onChange={event => change("q", event.target.value)} placeholder="User, email, transaction ID or reference" /></div></label>
       {select("transactionType", "Transaction types", types)}{select("produce", "Produce", produces.map(item => [item._id, item.produceName || item.title || "Unnamed produce"]))}
-      {select("status", "Statuses", ["pending", "completed", "refunded", "cancelled", "failed", "abandoned"].map(value => [value, label(value)]))}{select("period", "Period", periods)}{select("paymentMethod", "Payment methods", (isSuperAdmin ? ["card", "bank", "wallet", "manual"] : ["card", "bank", "wallet"]).map(value => [value, label(value)]))}
+      {select("status", "Statuses", ["pending", "completed", "refunded", "cancelled", "failed", "abandoned", "reversed"].map(value => [value, label(value)]))}{select("period", "Period", periods)}{select("paymentMethod", "Payment methods", (isSuperAdmin ? ["card", "bank", "wallet", "manual"] : ["card", "bank", "wallet"]).map(value => [value, label(value)]))}
       {filters.period === "custom" && <><label className="text-xs font-semibold text-slate-600">Start date<input type="date" className={inputClass} value={filters.startDate} max={filters.endDate || undefined} onChange={event => change("startDate", event.target.value)} /></label><label className="text-xs font-semibold text-slate-600">End date<input type="date" className={inputClass} value={filters.endDate} min={filters.startDate || undefined} onChange={event => change("endDate", event.target.value)} /></label></>}
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><p className="text-slate-500">{loading || error || invalidRange ? "Transaction records" : `${pagination.total.toLocaleString()} transactions`}<span className="ml-2 text-xs text-slate-400">All dates in WAT</span></p><div className="flex flex-wrap items-center gap-4"><ExportButton<Transaction>
