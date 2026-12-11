@@ -40,6 +40,8 @@ type TransactionDetail = Transaction & {
   settlementNote?: string; adminName?: string; initiatedByAdmin?: Person; approvedBy?: Person;
   approvedAt?: string; cancellationReason?: string; cancelledAt?: string; referredUser?: Person;
   walletBalanceBefore?: number; walletBalanceAfter?: number;
+  paystackAmount?: number | null; paystackFees?: number | null; paystackRequestedAmount?: number | null;
+  paystackCurrency?: string | null; paystackStatus?: string;
   withdrawalBankAccount?: { accountName?: string; accountNumber?: string; bankName?: string };
   withdrawalReceipt?: { url?: string };
 };
@@ -57,6 +59,10 @@ function Details({ data }: { data: TransactionDetail }) {
       <Field title="Last updated (WAT)" value={data.updatedAt ? date(data.updatedAt) : "Unavailable"} />
       <Field title="Payment method" value={data.paymentMethod ? label(data.paymentMethod) : undefined} />
       <Field title="Paystack reference" value={data.transactionRef} />
+      {data.paystackAmount != null && <>
+        <Field title={data.paystackStatus === "success" ? "Total charged by Paystack" : "Paystack checkout total"} value={money(data.paystackAmount, data.paystackCurrency || data.currency)} />
+        <Field title="Paystack processing fees" value={data.paystackFees == null ? "Not returned by Paystack" : money(data.paystackFees, data.paystackCurrency || data.currency)} />
+      </>}
       <Field title="Manual payment reference" value={data.manualPaymentReference} />
       <Field title="Recorded by" value={data.adminName || fullName(data.initiatedByAdmin)} />
     </dl></section>
